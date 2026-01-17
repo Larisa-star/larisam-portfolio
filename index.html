@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LarisaM | Vibe Coder & Cat UX</title>
+    <style>
+        /* --- RESET & BASE --- */
+        :root {
+            --bg-color: #050505;
+            --text-main: #e0e0e0;
+            --text-muted: #888;
+            --accent: #ff3366;
+            --accent-glow: rgba(255, 51, 102, 0.6);
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --font-main: 'Helvetica Neue', 'Inter', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* --- CUSTOM CURSOR --- */
+        #cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 12px;
+            height: 12px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 15px var(--accent), 0 0 30px var(--accent-glow);
+            transition: width 0.2s, height 0.2s, background-color 0.3s;
+            mix-blend-mode: screen;
+        }
+
+        #cursor.hovered {
+            width: 40px;
+            height: 40px;
+            background-color: transparent;
+            border: 2px solid var(--accent);
+        }
+
+        #cursor.clicking {
+            transform: translate(-50%, -50%) scale(0.8);
+            background-color: #fff;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1, h2, h3 {
+            font-weight: 200;
+            letter-spacing: -0.04em;
+            line-height: 1.1;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* --- ANIMATIONS --- */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes textShine {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        /* --- LAYOUT --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        section {
+            margin-bottom: 10rem;
+        }
+
+        /* HEADER */
+        header {
+            padding: 2rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: rgba(5, 5, 5, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid transparent;
+            animation: fadeUp 1s ease forwards;
+        }
+
+        header.scrolled {
+            border-bottom-color: var(--glass-border);
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: -0.05em;
+            position: relative;
+        }
+
+        .logo span { 
+            color: var(--accent); 
+            text-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        nav ul {
+            display: flex;
+            gap: 3rem;
+            list-style: none;
+        }
+
+        nav a {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            opacity: 0.7;
+            transition: opacity 0.3s, color 0.3s;
+            position: relative;
+            padding-bottom: 5px;
+        }
+
+        nav a:hover, nav a.active { 
+            opacity: 1; 
+            color: var(--accent); 
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background-color: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover::after, nav a.active::after {
+            width: 100%;
+        }
+
+        /* HERO SECTION */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .hero-title {
+            font-size: clamp(3.5rem, 9vw, 9rem);
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: fadeUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards 0.3s;
+            background: linear-gradient(90deg, 
+                #fff 0%, 
+                #ff3366 25%, 
+                #9d4edd 50%, 
+                #4361ee 75%, 
+                #fff 100%);
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: fadeUp 1s forwards 0.3s, textShine 8s ease-in-out infinite;
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            color: var(--text-muted);
+            max-width: 500px;
+            opacity: 0;
+            animation: fadeUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards 0.6s;
+            border-left: 1px solid var(--accent);
+            padding-left: 20px;
+            margin-bottom: 3rem;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            border-radius: 50px;
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: fadeUp 1s forwards 0.9s;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-button:hover {
+            border-color: var(--accent);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 51, 102, 0.1);
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 51, 102, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        /* GLASS CARDS SECTION */
+        .vibe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            padding: 3rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transition: left 0.6s;
+        }
+
+        .glass-card:hover::before {
+            left: 100%;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px rgba(255, 51, 102, 0.1);
+        }
+
+        .card-tag {
+            font-size: 0.8rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+            display: block;
+            font-weight: 600;
+        }
+
+        .card-title {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            font-weight: 300;
+        }
+
+        .card-text {
+            color: var(--text-muted);
+            font-size: 1rem;
+            line-height: 1.8;
+        }
+
+        /* PROJECTS SECTION */
+        .projects-grid {
+            display: grid;
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .project-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            transition: all 0.4s ease;
+        }
+
+        .project-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-5px);
+        }
+
+        .project-info {
+            padding: 3rem;
+        }
+
+        .project-image {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-image::after {
+            content: 'Скоро';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            font-weight: 700;
+            color: white;
+            opacity: 0.3;
+            letter-spacing: 0.2em;
+        }
+
+        /* CONTACT SECTION */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5rem;
+            align-items: center;
+        }
+
+        .contact-info {
+            font-size: 1.1rem;
+        }
+
+        .contact-links {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .contact-link {
+            padding: 0.8rem 1.5rem;
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+
+        .contact-link:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* CAT ATTENTION POINT */
+        .cat-trap {
+            position: fixed;
+            right: 50px;
+            bottom: 50px;
+            width: 15px;
+            height: 15px;
+            background: white;
+            border-radius: 50%;
+            z-index: 10;
+            animation: erraticMove 12s infinite;
+            opacity: 0.3;
+            pointer-events: none;
+            box-shadow: 0 0 20px white;
+        }
+
+        .cat-trap::after {
+            content: '🐾';
+            position: absolute;
+            top: -25px;
+            left: -5px;
+            font-size: 1rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .cat-trap:hover::after {
+            opacity: 1;
+        }
+
+        @keyframes erraticMove {
+            0% { transform: translate(0, 0); }
+            15% { transform: translate(-40px, -60px); }
+            20% { transform: translate(-40px, -60px); }
+            35% { transform: translate(50px, -20px); }
+            50% { transform: translate(-20px, 70px); }
+            65% { transform: translate(30px, 40px); }
+            80% { transform: translate(20px, -30px); }
+            100% { transform: translate(0, 0); }
+        }
+
+        /* FOOTER */
+        footer {
+            border-top: 1px solid var(--glass-border);
+            padding: 3rem 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            position: relative;
+        }
+
+        .footer-credits {
+            margin-top: 1rem;
+            font-size: 0.8rem;
+            opacity: 0.5;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            nav ul {
+                gap: 1.5rem;
+            }
+
+            .hero-title {
+                font-size: clamp(2.5rem, 8vw, 4rem);
+            }
+
+            .vibe-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .project-card {
+                grid-template-columns: 1fr;
+            }
+
+            .contact-grid {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+
+            .cat-trap {
+                right: 20px;
+                bottom: 20px;
+            }
+        }
+
+        /* SECRET MESSAGE */
+        .secret-message {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            font-size: 0.7rem;
+            opacity: 0.1;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .secret-message:hover {
+            opacity: 1;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor -->
+    <div id="cursor"></div>
+
+    <!-- Cat Attention Point -->
+    <div class="cat-trap" title="Кот смотрит сюда 👀"></div>
+
+    <!-- Secret Message -->
+    <div class="secret-message">// Всё настоящее — это атмосфера.</div>
+
+    <div class="container">
+        <header id="header">
+            <div class="logo">Larisa<span>M</span>.</div>
+            <nav>
+                <ul>
+                    <li><a href="#hero" class="nav-link active">Главная</a></li>
+                    <li><a href="#vibe" class="nav-link">Vibe</a></li>
+                    <li><a href="#projects" class="nav-link">Проекты</a></li>
+                    <li><a href="#contact" class="nav-link">Коннект</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <section class="hero" id="hero">
+            <h1 class="hero-title">Vibe Coding<br>for Cats & Humans.</h1>
+            <p class="hero-subtitle">
+                AI-креатор из Озерска. Создаю цифровые миры, опираясь на интуицию, эстетику и хаотичные движения домашних животных.
+            </p>
+            <a href="#contact" class="cta-button hover-trigger">Поймать вайб</a>
+        </section>
+
+        <section class="vibe-section" id="vibe">
+            <h2 style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.9;">Философия процесса</h2>
+            <p style="color: var(--text-muted); max-width: 600px; margin-bottom: 3rem;">
+                Где код встречается с эмоцией, а UX тестируют коты.
+            </p>
+            
+            <div class="vibe-grid">
+                <div class="glass-card hover-trigger">
+                    <span class="card-tag">// Био</span>
+                    <h3 class="card-title">Темный Люкс & AI</h3>
+                    <p class="card-text">
+                        Работаю в парадигме, где код пишется в диалоге с LLM. Вместо сухого синтаксиса — быстрые творческие итерации и поиск идеальной атмосферы.
+                    </p>
+                </div>
+
+                <div class="glass-card hover-trigger">
+                    <span class="card-tag">// Pet UX</span>
+                    <h3 class="card-title">Кошачий Резонанс</h3>
+                    <p class="card-text">
+                        Интерфейсы, которые радуют людей и интригуют котов. Микро-анимации, звуковые триггеры и неоновые точки внимания.
+                    </p>
+                </div>
+
+                <div class="glass-card hover-trigger">
+                    <span class="card-tag">// Миссия</span>
+                    <h3 class="card-title">Осознанный Хаос</h3>
+                    <p class="card-text">
+                        Проводник между цифровым шумом и вайбом. Создаю не просто набор экранов, а цельный эмоциональный опыт.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="projects-section" id="projects">
+            <h2 style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.9;">Избранное</h2>
+            <p style="color: var(--text-muted); max-width: 600px; margin-bottom: 3rem;">
+                Проекты, где технологии встречаются с эмоциями.
+            </p>
+            
+            <div class="projects-grid">
+                <div class="project-card hover-trigger">
+                    <div class="project-info">
+                        <span class="card-tag">// Веб-приложение</span>
+                        <h3 class="card-title">Нейролабиринт</h3>
+                        <p class="card-text">
+                            Интерактивное пространство для медитации с генеративным звуком и визуализациями на Three.js. 
+                            Каждая сессия уникальна, как узор на кошачьей шерсти.
+                        </p>
+                    </div>
+                    <div class="project-image"></div>
+                </div>
+
+                <div class="project-card hover-trigger">
+                    <div class="project-info">
+                        <span class="card-tag">// UX/UI</span>
+                        <h3 class="card-title">Кошачий Датчик Настроения</h3>
+                        <p class="card-text">
+                            Приложение, которое анализирует мурчание, позу и движения хвоста, чтобы определить настроение питомца.
+                            Создано в коллаборации с четырьмя настоящими котами.
+                        </p>
+                    </div>
+                    <div class="project-image"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="contact-section" id="contact">
+            <div class="contact-grid">
+                <div>
+                    <h2 style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.9;">Коннект</h2>
+                    <p class="card-text">
+                        Есть проект, который требует особого вайба? 
+                        Хотите создать интерфейс, который оценят и люди, и коты? 
+                        Давайте сделаем что-то волшебное.
+                    </p>
+                    
+                    <div class="contact-links">
+                        <a href="mailto:vibe@larisam.dev" class="contact-link hover-trigger">Email</a>
+                        <a href="https://t.me/larisam_vibe" class="contact-link hover-trigger">Telegram</a>
+                        <a href="https://github.com/larisam-vibe" class="contact-link hover-trigger">GitHub</a>
+                        <a href="https://dribbble.com/larisam" class="contact-link hover-trigger">Dribbble</a>
+                    </div>
+                </div>
+                <div class="glass-card" style="padding: 2rem;">
+                    <p class="card-text" style="font-style: italic; text-align: center; padding: 2rem;">
+                        "Лучший код — тот, который пишется под мурчание. 
+                        <br>Лучший интерфейс — тот, на который хочется смотреть, 
+                        <br>как на огонь или на кота."
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>Designed by Vibes & LLMs. Ozersk © 2024</p>
+            <p class="footer-credits">Все права на вайб защищены. Коты одобряют.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Логика Лазерной Указки (Курсор)
+        const cursor = document.getElementById('cursor');
+        const triggers = document.querySelectorAll('.hover-trigger, a, button');
+
+        // Плавное слежение за мышью
+        document.addEventListener('mousemove', (e) => {
+            requestAnimationFrame(() => {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+            });
+        });
+
+        // Эффект при наведении на активные элементы
+        triggers.forEach(trigger => {
+            trigger.addEventListener('mouseenter', () => {
+                cursor.classList.add('hovered');
+            });
+            trigger.addEventListener('mouseleave', () => {
+                cursor.classList.remove('hovered');
+            });
+        });
+
+        // Эффект клика
+        document.addEventListener('mousedown', () => {
+            cursor.classList.add('clicking');
+        });
+
+        document.addEventListener('mouseup', () => {
+            cursor.classList.remove('clicking');
+        });
+
+        // Плавная навигация и активное состояние ссылок
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetSection = document.querySelector(targetId);
+                
+                // Прокрутка к секции
+                window.scrollTo({
+                    top: targetSection.offsetTop - 80,
+                    behavior: 'smooth'
+                });
+                
+                // Обновление активной ссылки
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Изменение хедера при скролле
+        const header = document.getElementById('header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 100) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+            
+            // Обновление активной ссылки при скролле
+            const sections = document.querySelectorAll('section[id]');
+            const scrollPosition = window.scrollY + 100;
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                const sectionId = section.getAttribute('id');
+                
+                if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
+                    document.querySelectorAll('.nav-link').forEach(link => {
+                        link.classList.remove('active');
+                        if (link.getAttribute('href') === `#${sectionId}`) {
+                            link.classList.add('active');
+                        }
+                    });
+                }
+            });
+        });
+
+        // Случайные эффекты для кошачьей точки
+        const catTrap = document.querySelector('.cat-trap');
+        setInterval(() => {
+            // Случайные вспышки
+            if (Math.random() > 0.7) {
+                catTrap.style.opacity = '0.7';
+                setTimeout(() => {
+                    catTrap.style.opacity = '0.3';
+                }, 200);
+            }
+        }, 2000);
+
+        // Секретное сообщение при клике на кота
+        catTrap.addEventListener('click', (e) => {
+            e.preventDefault();
+            alert('🐱 Мяу! Кот говорит: "Этот сайт прошел проверку лапками!"');
+        });
+
+        // Анимация при загрузке
+        document.addEventListener('DOMContentLoaded', () => {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 1s ease';
+            
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+        });
+
+    </script>
+</body>
+</html>
